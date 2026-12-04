@@ -39,6 +39,16 @@ FOOD_SAFETY_API_KEY = get_secret("FOOD_SAFETY_API_KEY", "")
 FOOD_SAFETY_SERVICE_ID = get_secret("FOOD_SAFETY_SERVICE_ID", "I2715")
 SAFETYKOREA_API_KEY = get_secret("SAFETYKOREA_API_KEY", "")
 
+
+def get_admin_passwords() -> list:
+    """관리자 비밀번호 목록을 Secrets/환경변수 ADMIN_PASSWORDS 에서 읽습니다.
+
+    쉼표로 여러 개를 넣을 수 있습니다. 예: ADMIN_PASSWORDS = "비번1,비번2"
+    설정이 없으면 빈 목록을 돌려주며, 이때 관리자 로그인은 막힙니다.
+    """
+    raw = get_secret("ADMIN_PASSWORDS", "")
+    return [p.strip() for p in raw.split(",") if p.strip()]
+
 # 서버 설정
 HOST = os.getenv("HOST", "0.0.0.0")
 PORT = int(os.getenv("PORT", "8000"))

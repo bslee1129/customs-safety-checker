@@ -1,5 +1,6 @@
 import os
 import sys
+import hmac
 import io
 import time
 from datetime import datetime
@@ -17,7 +18,8 @@ st.set_page_config(
 # 로컬 설정 및 서비스 모듈 import
 from config import (
     GEMINI_API_KEY, FOOD_SAFETY_API_KEY, FOOD_SAFETY_SERVICE_ID,
-    SAFETYKOREA_API_KEY, PRODUCT_IMAGE_DIR, SQLITE_DB_PATH
+    SAFETYKOREA_API_KEY, PRODUCT_IMAGE_DIR, SQLITE_DB_PATH,
+    get_admin_passwords,
 )
 from services.db_service import db_service
 from services.food_safety_api import food_safety_api
@@ -917,7 +919,12 @@ def render_admin_service():
                 login_clicked = st.form_submit_button("로그인", type="primary", use_container_width=True)
 
             if login_clicked:
-                if admin_pwd == "customs2026" or admin_pwd == "admin1234":
+                allowed = get_admin_passwords()
+                if not allowed:
+                    st.error("관리자 비밀번호가 설정되지 않았어요. 운영자가 Secrets에 ADMIN_PASSWORDS를 넣어야 로그인할 수 있어요.")
+                elif admin_pwd and any(
+                    hmac.compare_digest(admin_pwd.encode("utf-8"), p.encode("utf-8")) for p in allowed
+                ):
                     st.session_state["admin_authenticated"] = True
                     st.rerun()
                 else:
